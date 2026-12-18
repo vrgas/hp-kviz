@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvíz Harry Potter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hravý, ale pečlivý – školní zkouška v kouzelnickém hradě
+   IDEA: list pergamenu s otázkou na stole ve velké síni, nad ním plující svíčky
+   PICTURE: samotná karta s otázkou, nahoře pás plujících svíček, které se rozsvěcují s každou otázkou
+   COLOUR and TYPE: vínová síň (dominanta), světlý pergamen (karta), zlatý plamen (akcent); Cinzel + Source Sans 3
+   LAYOUT: úzký sloupec, svíčky přes celou šířku, karta uprostřed, výsledky pod ní */
+:root{color-scheme:light dark;
+--hall:light-dark(#5a1426,#240810);--hall2:light-dark(#3f0d1b,#160408);
+--card:light-dark(#fbf6ec,#2c1a1f);--ink:light-dark(#2a1418,#f3e9e0);--mute:light-dark(#6d5a5c,#b9a6a8);
+--gold:#f2c14e;--line:light-dark(#e6d9c6,#4a3036);--ok:light-dark(#1d7a46,#6fd39a);--bad:light-dark(#b3261e,#ff8a80);
+--okbg:light-dark(#e3f4ea,#173826);--badbg:light-dark(#fbe6e4,#3e1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--hall) 0%,var(--hall2) 100%) fixed;color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{padding:28px max(5vw,16px) 0;text-align:center;color:#fbefe0}
+h1{font:700 clamp(30px,5vw,46px)/1.05 Cinzel,Georgia,serif;margin:0 0 6px;text-wrap:balance;letter-spacing:.01em}
+.sub{margin:0;color:#e9cfc4;font-size:16px}
+.candles{display:flex;justify-content:center;gap:clamp(4px,1.2vw,12px);padding:22px 12px 6px;flex-wrap:wrap}
+.cd{width:clamp(10px,2.4vw,18px);display:flex;flex-direction:column;align-items:center;animation:float 4s ease-in-out infinite}
+.cd:nth-child(3n){animation-delay:-1.3s}.cd:nth-child(3n+1){animation-delay:-2.6s}
+.fl{width:60%;height:clamp(12px,2.4vw,18px);border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff6d0 0,var(--gold) 45%,#e0732a 100%);opacity:.15;transition:opacity .4s,box-shadow .4s}
+.cd.on .fl{opacity:1;box-shadow:0 0 14px 4px rgba(242,193,78,.55)}
+.cd.ok .fl{background:radial-gradient(circle at 50% 70%,#fff,#a8f0c4 50%,#2c9c5f)}
+.cd.bad .fl{background:radial-gradient(circle at 50% 70%,#fff,#ffb3ad 50%,#c0392b)}
+.wax{width:100%;height:clamp(30px,6vw,46px);margin-top:2px;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#efe4cf,#fffaf0 45%,#d9c9ab)}
+@keyframes float{50%{transform:translateY(-6px)}}
+main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 48px}
+.card{background:var(--card);border-radius:14px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 40px rgba(0,0,0,.35);border:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin-bottom:10px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+h2{font:600 clamp(21px,3.2vw,26px)/1.25 Cinzel,Georgia,serif;margin:0 0 18px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:15px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok b{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad b{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.hint{margin-top:12px;font-size:15px;color:var(--mute)}
+.linkbtn{background:none;border:0;padding:6px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+.fb{margin-top:16px;padding:14px 16px;border-radius:10px;border-left:4px solid var(--ok);background:var(--okbg)}
+.fb.bad{border-left-color:var(--bad);background:var(--badbg)}.fb strong{display:block;margin-bottom:2px}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:46px;padding:10px 22px;border-radius:10px;border:0;background:var(--hall);color:#fff;font:600 16px "Source Sans 3",sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:inherit;border:2px solid var(--line)}
+.score{text-align:center}.big{font:700 clamp(54px,12vw,88px)/1 Cinzel,serif;color:var(--hall);margin:6px 0}
+:root[data-theme=dark] .big{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--gold)}}
+.verdict{font-size:19px;margin:0 0 20px}
+.rev{list-style:none;padding:0;margin:22px 0 0;text-align:left;display:grid;gap:8px}
+.rev li{padding:10px 12px;border-radius:8px;border:1px solid var(--line);font-size:15px}
+.rev li.w{border-left:4px solid var(--bad)}.rev li.r{border-left:4px solid var(--ok)}
+.rev small{display:block;color:var(--mute)}
+footer{text-align:center;color:#d9bfb4;font-size:14px;padding:0 16px 28px}
+.stats{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:left}
+.stats h3{font:600 19px/1.3 Cinzel,Georgia,serif;margin:0 0 4px;text-align:center}
+.pct{text-align:center;font-size:19px;margin:0 0 4px}.pct strong{font-size:26px}
+.n{text-align:center;color:var(--mute);font-size:14px;margin:0 0 16px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:120px;padding:0 2px;border-bottom:1px solid var(--mute)}
+.hist i{flex:1;background:var(--line);border-radius:2px 2px 0 0;min-height:2px}
+.hist i.me{background:var(--gold)}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
+.qp{display:block;color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:14px;text-align:center;margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){.cd{animation:none}.bar i,.fl{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ultimátní kvíz: Harry Potter</h1>
+  <p class="sub">20 otázek ze všech sedmi dílů · vždy jen jedna správná odpověď</p>
+</header>
+<div class="candles" id="candles" aria-hidden="true"></div>
+<main><div class="card" id="app" aria-live="polite"></div></main>
+<footer>Klávesy 1–3 vyberou odpověď, Enter pokračuje. Otázky ověřené v českém překladu.<br>Pro srovnání se anonymně ukládá jen skóre, správnost odpovědí a datum dohrání – žádné jméno ani jiné údaje.</footer>
+<script>
+{
+// Adresa zveřejněného Apps Scriptu (končí na /exec). Prázdná = srovnání vypnuté.
+const API='';
+const Q=[
+["Jaké heslo otevírá zmijozelskou společenskou místnost v Tajemné komnatě?",["Čistá krev","Salazar","Hadí jazyk"],0,"Malfoy si na heslo „Čistá krev“ vzpomene sám, když ho Harry (jako Goyle) neví. Tajemná komnata, kap. 12.","Malfoyova oblíbená posedlost."],
+["Kolik galeonů musel Artur Weasley zaplatit za očarované mudlovské auto podle Denního věštce?",["20 galeonů","50 galeonů","100 galeonů"],1,"Výstřižek „Vyšetřování na Ministerstvu kouzel“, který Draco ukazuje Ronovi, uvádí pokutu 50 galeonů. Tajemná komnata, kap. 12."],
+["Kde mají podle Draca Malfoyovi ukryté předměty černé magie?",["Ve sklepení pod kuchyní","Za portrétem v knihovně","Pod podlahou přijímacího pokoje"],2,"Draco se pochlubí tajnou komnatou pod podlahou přijímacího pokoje a Ron chce hned napsat taťkovi. Tajemná komnata, kap. 12."],
+["V jakém trezoru u Gringottových byl ukrytý Kámen mudrců?",["687","713","394"],1,"Hagrid si jde pro „Vy–víte–co v trezoru sedm set třináct“. Kámen mudrců."],
+["Z čeho je Harryho hůlka?",["Cesmína, 11 palců, pero fénixe","Vrba, 14 palců, žíně jednorožce","Tis, 13 a půl palce, pero fénixe"],0,"Cesmína, jedenáct palců, pero fénixe. Vrbová hůlka je Ronova nová ze Vězně z Azkabanu, tisová je Voldemortova."],
+["Jak se jmenuje Hagridův tříhlavý pes?",["Tesák","Drápek","Chloupek"],2,"Chloupek hlídal padací dveře ke Kameni mudrců. Tesák je Hagridův obyčejný pes."],
+["Co Brumbál odkázal Ronovi ve své poslední vůli?",["Bajky barda Beedleho","Zatemňovač","Svoji první Zlatonku"],1,"Ron dostal zatemňovač (v Kameni mudrců „Zhasínadlo“). Bajky dostala Hermiona, Zlatonku Harry. Relikvie smrti."],
+["Jak se jmenuje časopis, který vydává Xenofilius Láskorád?",["Jinotaj","Večerní věštec","Kouzelnický týdeník"],0,"Lenka si ve vlaku čte Jinotaj vzhůru nohama. Fénixův řád."],
+["Kdo byl ve skutečnosti strážcem tajemství Potterových?",["Sirius Black","Remus Lupin","Petr Pettigrew"],2,"Všichni věřili, že je to Sirius, ten ale na poslední chvíli přenechal roli Pettigrewovi, který Potterovy zradil. Vězeň z Azkabanu."],
+["Jak se v českém překladu jmenuje duch z dívčích umýváren?",["Šedá dáma","Ufňukaná Uršula","Tlustá dáma"],1,"Ufňukaná Uršula (v originále Moaning Myrtle). Šedá dáma je duch Havraspáru, Tlustá dáma portrét u nebelvírské věže."],
+["Kde sídlil hlavní štáb Fénixova řádu?",["Grimmauldovo náměstí 12","Zobí ulice 4","Obrtlá ulice 13"],0,"Rodový dům Blacků na Grimmauldově náměstí číslo 12, chráněný Fideliovým zaklínadlem. Fénixův řád."],
+["Kdo zabil Voldemortova hada Nagini?",["Harry","Ron","Neville"],2,"Neville vytáhl z Moudrého klobouku Nebelvírův meč a hadovi usekl hlavu. Relikvie smrti."],
+["Kde byl ukrytý diadém Roweny z Havraspáru?",["V trezoru Lestrangeových","V Komnatě nejvyšší potřeby","V Tajemné komnatě"],1,"Voldemort ho schoval v Komnatě nejvyšší potřeby. V trezoru Lestrangeových byl Mrzimorin šálek. Relikvie smrti."],
+["Jak se jmenuje obchod Freda a George v Příčné ulici?",["Medový ráj","Borgin a Burkes","Kratochvilné kouzelnické kejkle"],2,"Kratochvilné kouzelnické kejkle. Medový ráj je cukrárna v Prasinkách, Borgin a Burkes obchod s černou magií v Obrtlé ulici."],
+["Kdo převzal výuku jasnovidectví, když Umbridgeová vyhodila Trelawneyovou?",["Firenze","Remus Lupin","Hagrid"],0,"Brumbál jmenoval kentaura Firenzeho, který s žáky pálil šalvěj a četl v dýmu. Fénixův řád."],
+["Jakou podobu má Snapeův Patron?",["Fénix","Laň","Had"],1,"Stříbrná laň, stejná jako Patron Lily Potterové. Právě ona dovedla Harryho k meči v jezírku. Relikvie smrti."],
+["Jak Harry osvobodil Dobbyho?",["Dal mu svou šálu","Hodil mu rukavici","Strčil ponožku do deníku a dal ho Luciusi Malfoyovi"],2,"Lucius ponožku strhl z deníku a odhodil ji – Dobby ji chytil, a tím dostal od pána oblečení. Tajemná komnata."],
+["Jak se jmenuje lektvar „tekutého štěstí“?",["Felix felicis","Amortencie","Veritasérum"],0,"Felix felicis Harry vyhrál u Křiklana v první hodině lektvarů. Amortencie je nápoj lásky, Veritasérum lektvar pravdy. Princ dvojí krve."],
+["Jak se jmenuje Brumbálův fénix?",["Hedvika","Papušík","Fawkes"],2,"Fawkes – jeho pero je v Harryho i Voldemortově hůlce. Hedvika je Harryho sova, Papušík Ronova."],
+["Které zaklínadlo vyvolává Patrona?",["Expelliarmus","Expecto patronum","Lumos maxima"],1,"Expecto patronum – Harry se ho naučil u Lupina ve třetím ročníku. Expelliarmus je odzbrojovací kouzlo."]
+];
+const OK=["Přesně tak!","Správně!","Výborně!","Brumbál by tleskal.","Deset bodů pro tvou kolej!"];
+const NO=["Tentokrát ne.","Vedle.","Ani Hermiona nemá vždycky pravdu.","Tohle nevyšlo."];
+const app=document.getElementById('app'),cand=document.getElementById('candles');
+const KEY='hp-kviz-v1';
+let s={i:0,ans:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.ans)&&v.ans.length<=Q.length)s=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+cand.innerHTML=Q.map(()=>'<div class="cd"><div class="fl"></div><div class="wax"></div></div>').join('');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const L='ABC';
+function candles(){[...cand.children].forEach((c,k)=>{c.className='cd'+(k<s.ans.length?' on '+(s.ans[k]===Q[k][2]?'ok':'bad'):k===s.i?' on':'')})}
+function render(){
+  candles();
+  if(s.i>=Q.length)return result();
+  const q=Q[s.i],a=s.ans[s.i],done=a!==undefined;
+  const score=s.ans.filter((x,k)=>x===Q[k][2]).length;
+  app.innerHTML=`<div class="meta"><span>Otázka ${s.i+1} z ${Q.length}</span><span>Skóre: ${score}</span></div>
+  <div class="bar"><i style="width:${(s.i/Q.length)*100}%"></i></div>
+  <h2 id="qh">${q[0]}</h2>
+  <div class="opts" role="group" aria-labelledby="qh">${q[1].map((o,k)=>{
+    let c='';if(done){if(k===q[2])c=' ok';else if(k===a)c=' bad'}
+    return `<button class="opt${c}" data-k="${k}" ${done?'disabled':''}><b>${L[k]}</b><span>${o}</span></button>`}).join('')}</div>
+  ${!done&&q[4]?'<div class="hint"><button class="linkbtn" id="hb">Nápověda</button><span id="ht" hidden> – '+q[4]+'</span></div>':''}
+  ${done?`<div class="fb${a===q[2]?'':' bad'}"><strong>${a===q[2]?pick(OK):pick(NO)}</strong>${q[3]}</div>
+  <div class="row"><button class="btn" id="nx">${s.i===Q.length-1?'Zobrazit výsledek':'Další otázka'}</button></div>`:''}`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const hb=document.getElementById('hb');if(hb)hb.onclick=()=>{document.getElementById('ht').hidden=false;hb.remove()};
+  const nx=document.getElementById('nx');if(nx){nx.onclick=next;nx.focus()}else app.querySelector('.opt')?.focus({preventScroll:true});
+}
+function answer(k){if(s.ans[s.i]!==undefined)return;s.ans[s.i]=k;save();render()}
+function next(){s.i++;save();render();window.scrollTo({top:0,behavior:'smooth'})}
+function result(){
+  const sc=s.ans.filter((x,k)=>x===Q[k][2]).length;
+  const v=sc===20?'Dokonalé! Tohle by nezvládla ani Hermiona.':sc>=16?'Skvělé – jsi opravdový znalec kouzelnického světa.':sc>=11?'Slušný výkon, ale Bradavice tě ještě něco naučí.':sc>=6?'Na OVCE to zatím nestačí. Zkus to znovu!':'Tohle vypadá na mudlu. Ale každý jednou začínal!';
+  app.innerHTML=`<div class="score"><div class="meta" style="justify-content:center">Hotovo</div>
+  <div class="big">${sc} / ${Q.length}</div><p class="verdict">${v}</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="rs">Hrát znovu</button><button class="btn alt" id="rv">Projít odpovědi</button></div>
+  <div class="stats" id="st"${API?'':' hidden'}><h3>Srovnání s ostatními</h3><p class="n" id="sn">Načítám výsledky ostatních hráčů…</p></div>
+  <ol class="rev" id="rl" hidden>${Q.map((q,k)=>{const r=s.ans[k]===q[2];return `<li class="${r?'r':'w'}">${k+1}. ${q[0]}<small>${r?'✓ ':'✗ Tvoje: '+q[1][s.ans[k]]+' · '}Správně: ${q[1][q[2]]}</small><span class="qp" data-q="${k}"></span></li>`}).join('')}</ol></div>`;
+  document.getElementById('rs').onclick=()=>{s={i:0,ans:[]};save();render()};
+  document.getElementById('rv').onclick=e=>{document.getElementById('rl').hidden=false;e.target.remove()};
+  if(API)compare(sc);
+}
+// Do statistik se počítá jen první dohraný kvíz z daného prohlížeče.
+const SENT='hp-kviz-sent';
+const wasSent=()=>{try{return localStorage.getItem(SENT)==='1'}catch(e){return false}};
+const markSent=()=>{try{localStorage.setItem(SENT,'1')}catch(e){}};
+function timeout(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))])}
+async function compare(sc){
+  const sn=document.getElementById('sn');
+  const first=!wasSent();let saved=false;
+  try{
+    if(first){
+      const a=Q.map((q,k)=>s.ans[k]===q[2]?'1':'0').join('');
+      const r=await timeout(fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a})}),12000);
+      const j=await r.json();if(j&&j.ok){markSent();saved=true}
+    }
+    const d=await timeout(fetch(API).then(r=>r.json()),12000);
+    if(!d||!d.ok||!Array.isArray(d.hist))throw new Error('bad');
+    showStats(d,sc,first,saved);
+  }catch(e){sn.textContent='Srovnání se teď nepodařilo načíst. Zkus to prosím později.'}
+}
+function showStats(d,sc,first,saved){
+  const st=document.getElementById('st'),n=+d.n||0;
+  // Porovnává se s ostatními hráči: vlastní výsledek (pokud se právě uložil) se odečte.
+  const others=d.hist.map(Number);if(saved&&others[sc]>0)others[sc]--;
+  const m=others.reduce((x,y)=>x+y,0);
+  const lower=others.slice(0,sc).reduce((x,y)=>x+y,0);
+  const max=Math.max(1,...d.hist.map(Number));
+  const avg=n?d.hist.reduce((x,c,i)=>x+i*c,0)/n:0;
+  const head=m===0?'<p class="pct">Jsi tu první! Srovnání se objeví, až kvíz dohrají další.</p>'
+    :`<p class="pct">Máš lepší výsledek než <strong>${Math.round(lower/m*100)} %</strong> hráčů</p>`;
+  st.innerHTML=`<h3>Srovnání s ostatními</h3>${head}
+  <p class="n">Celkem ${n} ${n===1?'hráč':n<5?'hráči':'hráčů'} · průměr ${avg.toFixed(1).replace('.',',')} bodu z ${Q.length}</p>
+  <div class="hist" role="img" aria-label="Rozložení skóre všech hráčů">${d.hist.map((c,i)=>`<i class="${i===sc?'me':''}" style="height:${Math.max(2,c/max*100)}%" title="${i} bodů: ${+c}×"></i>`).join('')}</div>
+  <div class="axis"><span>0 bodů</span><span>tvoje skóre je zlatě</span><span>20</span></div>
+  ${first?'':'<p class="note">Tvůj výsledek už je započítaný z prvního dohrání, další pokusy se do statistik nepočítají.</p>'}`;
+  if(n&&Array.isArray(d.per))document.querySelectorAll('.qp').forEach(el=>{const k=+el.dataset.q;el.textContent=`Správně odpovědělo ${Math.round((+d.per[k]||0)/n*100)} % hráčů`});
+}
+document.addEventListener('keydown',e=>{
+  if(s.i>=Q.length||e.target.tagName==='INPUT')return;
+  const k='123'.indexOf(e.key);
+  if(k>=0&&s.ans[s.i]===undefined){answer(k);e.preventDefault()}
+  else if(e.key==='Enter'&&s.ans[s.i]!==undefined&&document.activeElement?.id!=='nx'){next();e.preventDefault()}
+});
+render();
+}
+</script>
+</body>
+</html>
